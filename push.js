@@ -94,7 +94,7 @@ function showPopup(n) {
   ensureStack().appendChild(el);
 }
 async function poll() {
-  if (polling || !SL.profile?.() || document.querySelector('#authRoot')) return; polling = true;
+  if (polling || !SL.profile?.() || (() => { const a = document.getElementById('authRoot'); return a && !a.classList.contains('hidden'); })()) return; polling = true;
   try {
     const rows = await A.rpc('my_notifications', { p_limit: 20 }), seen = seenSet();
     const fresh = (rows || []).filter((n) => !n.read_at && !seen.has(n.id) && Date.now() - new Date(n.created_at).getTime() < 86400000).reverse().slice(-5);
@@ -106,7 +106,7 @@ async function poll() {
 function startPopups() {
   if (pollTimer) return; poll();
   pollTimer = setInterval(() => {
-    if (!SL.profile?.() || document.querySelector('#authRoot')) { if (popStack) popStack.innerHTML = ''; return; }
+    if (!SL.profile?.() || (() => { const a = document.getElementById('authRoot'); return a && !a.classList.contains('hidden'); })()) { if (popStack) popStack.innerHTML = ''; return; }
     if (document.visibilityState === 'visible') poll();
   }, POLL_MS);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poll(); });

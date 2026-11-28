@@ -106,10 +106,24 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => ($("#toastRoot").innerHTML = ""), 3200);
   }
+  function updateVerTag() {
+    const el = document.getElementById("verTag"); if (!el) return;
+    let show = false;
+    try {
+      const auth = document.getElementById("authRoot");
+      const dangDangNhap = auth && !auth.classList.contains("hidden");
+      const p = world.profile;
+      show = !dangDangNhap && !!p &&
+        (p.role === "admin" || !!localStorage.getItem("sl_admin_return"));
+    } catch (e) { show = false; }
+    el.style.display = show ? "" : "none";
+  }
+
   function authShell(inner) {
     document.querySelector(".app").classList.add("hidden");
     const root = $("#authRoot");
     root.classList.remove("hidden");
+    updateVerTag(); // mọi màn hình ngoài app (đăng nhập, đang tải, khóa) đều không hiện nhãn
     root.innerHTML = `<div class="auth-shell"><section class="auth-brand"><div class="auth-logo">Study<span>Load</span></div><p class="auth-kicker">HỌC TẬP CÓ KẾ HOẠCH</p><h1>Học đúng việc.<br>Đúng thời điểm.</h1><p>Theo dõi nhiệm vụ, sắp xếp thời gian và cùng giáo viên tiến bộ mỗi ngày.</p><div class="auth-decoration"><span>✓</span><span>◷</span><span>↗</span></div></section><section class="auth-panel"><div class="auth-card">${inner}</div></section></div>`;
   }
   function showLoading(msg) {
@@ -145,6 +159,7 @@
     } catch (err) { showTeacherAuth("Lỗi: " + A.toApiError(err).message, { ...v, password: "" }); }
   }
   function showAuth(mode = "login", message = "", v = {}) {
+    updateVerTag(); // đã đăng xuất thì giấu nhãn phiên bản đi
     if (!A.configured) return showSetup();
     if (mode === "teacher") return showTeacherAuth(message, v);
     const register = mode === "register", val = (k) => esc(v[k] || "");
@@ -346,12 +361,14 @@
     clearInterval(timerInterval); $("#modalRoot").innerHTML = "";
     document.querySelector(".app")?.classList.add("hidden");
     const r = $("#authRoot"); r.classList.remove("hidden");
+    updateVerTag();
     r.innerHTML = `<div id="lockScreen" role="alert" style="position:fixed;inset:0;z-index:99999;background:#b71c1c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px"><h1 style="margin:0;font-size:clamp(28px,6vw,56px);line-height:1.2">Tài khoản của bạn đã bị khoá</h1>${note ? `<p style="margin:24px 0 0;font-size:clamp(16px,2.4vw,22px);max-width:680px;white-space:pre-wrap">${esc(note)}</p>` : ""}</div>`;
     clearInterval(lockTimer);
     lockTimer = setInterval(async () => { try { const li = await A.rpc("my_lock_info"); if (li && !li.locked) location.reload(); } catch (e) { /* bỏ qua */ } }, 30000);
   }
   async function logout(message) {
     A.sync.stop();
+    try { world.profile = null; } catch (e) {}
     try { await A.auth.signOut(); } catch (e) {}
     clearInterval(timerInterval);
     timer = { taskId: null, status: "idle", accum: 0, startedAt: null, autoPausePrompted: false };
@@ -381,12 +398,7 @@
     c.title = err ? err.message : "";
   }
   // Nhãn #s.NN chỉ hiện với quản trị viên, kể cả khi admin đang đổi sang tài khoản khác
-  function updateVerTag() {
-    const el = document.getElementById("verTag"); if (!el) return;
-    let asAdmin = false;
-    try { asAdmin = isAdmin() || !!localStorage.getItem("sl_admin_return"); } catch (e) { asAdmin = false; }
-    el.style.display = asAdmin ? "" : "none";
-  }
+
   function buildNav() {
     updateVerTag();
     const items = [["dashboard", "◫ Tổng quan"], ["tasks", "☷ Nhiệm vụ"], ["calendar", "▦ Lịch cá nhân"], ["classes", "♧ Lớp học & dự án"],
