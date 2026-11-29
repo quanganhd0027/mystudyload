@@ -1,0 +1,2 @@
+-- Đã áp dụng: admin_require_password_change() nay đặt lại mật khẩu về mã học sinh
+-- (không có mã thì dùng số điện thoại) và ghi audit_logs.

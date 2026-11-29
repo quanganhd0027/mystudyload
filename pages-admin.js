@@ -83,8 +83,9 @@ async function accountDetail(id, reload) {
 /* Bắt người dùng đặt mật khẩu mới ở lần vào tiếp theo (không cần mật khẩu cũ) */
 function requirePw(u, done) {
   const nm = u.display_name || u.username || 'người dùng';
-  ui.form('Bắt đổi mật khẩu', `<p>Lần đăng nhập hoặc mở app tiếp theo, <b>${esc(nm)}</b> sẽ thấy hộp thoại bắt buộc đặt <b>mật khẩu mới</b> (tối thiểu 8 ký tự) và chỉ cần nhập mật khẩu mới, không cần mật khẩu cũ. Không đổi xong thì chưa dùng được app.</p>`, 'Bắt đổi mật khẩu',
-    async () => { await A.rpc('admin_require_password_change', { p_user_ids: [u.user_id] }); done && done(); }, `Đã yêu cầu ${nm} đổi mật khẩu ở lần vào tiếp theo.`);
+  const ma = u.student_code || u.student_id || u.phone || '';
+  ui.form('Bắt đổi mật khẩu', `<p>Mật khẩu của <b>${esc(nm)}</b> được đặt lại thành <b>${esc(ma || 'mã học sinh')}</b> ngay bây giờ.</p><p>Lần đăng nhập tiếp theo, bạn ấy đăng nhập bằng mã đó rồi phải đặt <b>mật khẩu mới</b>, không cần mật khẩu cũ. Không đổi xong thì chưa dùng được app.</p>`, 'Đặt lại và bắt đổi',
+    async () => { await A.rpc('admin_require_password_change', { p_user_ids: [u.user_id] }); done && done(); }, `Mật khẩu của ${nm} đã về ${ma || 'mã học sinh'} và sẽ phải đổi ở lần vào tiếp theo.`);
 }
 /* ---------------- Thẻ "Thông báo thử" ---------------- */
 function drawNoticeCard(card) {
